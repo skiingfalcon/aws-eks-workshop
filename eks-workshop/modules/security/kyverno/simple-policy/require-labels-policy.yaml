@@ -1,0 +1,22 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-labels
+spec:
+  validationFailureAction: Enforce
+  rules:
+    - name: check-team
+      match:
+        any:
+          - resources:
+              kinds:
+                - Deployment
+      validate:
+        allowExistingViolations: false
+        message: "Label 'CostCenter' is required on the Deployment pod template"
+        pattern:
+          spec:
+            template:
+              metadata:
+                labels:
+                  CostCenter: "?*"
